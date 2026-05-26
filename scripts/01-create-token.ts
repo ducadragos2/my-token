@@ -43,10 +43,9 @@ async function createToken() {
   console.log("✓ Mint created:", mint.toBase58());
 
   fs.mkdirSync("./keypairs", { recursive: true });
-  fs.writeFileSync(
-    `./keypairs/mint-${mint.toBase58()}.json`,
-    JSON.stringify(Array.from(mintKeypair.secretKey))
-  );
+  const mintKeypairPath = `./keypairs/mint-${mint.toBase58()}.json`;
+  fs.writeFileSync(mintKeypairPath, JSON.stringify(Array.from(mintKeypair.secretKey)));
+  console.log("✓ Mint keypair saved to:", mintKeypairPath, "(back this up securely!)");
 
   const creatorTokenAccount = await getOrCreateAssociatedTokenAccount(
     connection,
@@ -57,6 +56,7 @@ async function createToken() {
   console.log("✓ Creator token account:", creatorTokenAccount.address.toBase58());
 
   const supplyRaw = process.env.TOKEN_SUPPLY || "1000000000";
+  if (!/^\d+$/.test(supplyRaw)) throw new Error(`TOKEN_SUPPLY must be a positive integer, got: "${supplyRaw}"`);
   const totalSupply = BigInt(supplyRaw) * BigInt(10 ** decimals);
 
   await mintTo(
