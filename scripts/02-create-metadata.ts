@@ -16,6 +16,16 @@ import * as dotenv from "dotenv";
 dotenv.config();
 
 async function createMetadata() {
+  const walletPath = process.env.WALLET_KEYPAIR_PATH;
+  if (!walletPath) throw new Error("WALLET_KEYPAIR_PATH not set in .env");
+  const tokenName = process.env.TOKEN_NAME;
+  if (!tokenName) throw new Error("TOKEN_NAME not set in .env");
+  const tokenSymbol = process.env.TOKEN_SYMBOL;
+  if (!tokenSymbol) throw new Error("TOKEN_SYMBOL not set in .env");
+  if (!fs.existsSync("./token-config.json")) {
+    throw new Error("token-config.json not found. Run script 01-create-token.ts first.");
+  }
+
   const network = process.env.SOLANA_NETWORK || "devnet";
   const endpoint =
     network === "mainnet-beta"
@@ -26,9 +36,7 @@ async function createMetadata() {
     .use(mplTokenMetadata())
     .use(irysUploader());
 
-  const rawKeypair = JSON.parse(
-    fs.readFileSync(process.env.WALLET_KEYPAIR_PATH!, "utf-8")
-  );
+  const rawKeypair = JSON.parse(fs.readFileSync(walletPath, "utf-8"));
   const keypair = umi.eddsa.createKeypairFromSecretKey(new Uint8Array(rawKeypair));
   const signer = createSignerFromKeypair(umi, keypair);
   umi.use(signerIdentity(signer));
@@ -47,9 +55,9 @@ async function createMetadata() {
 
   console.log("Uploading metadata JSON to Arweave...");
   const metadataUri = await umi.uploader.uploadJson({
-    name: process.env.TOKEN_NAME!,
-    symbol: process.env.TOKEN_SYMBOL!,
-    description: process.env.TOKEN_DESCRIPTION!,
+    name: tokenName,
+    symbol: tokenSymbol,
+    description: process.env.TOKEN_DESCRIPTION || "",
     image: imageUri,
     extensions: {
       website: process.env.TOKEN_WEBSITE || "",
@@ -66,11 +74,11 @@ async function createMetadata() {
   console.log("Creating on-chain metadata account...");
   const { signature } = await createFungible(umi, {
     mint,
-    name: process.env.TOKEN_NAME!,
-    symbol: process.env.TOKEN_SYMBOL!,
+    name: tokenName,
+    symbol: tokenSymbol,
     uri: metadataUri,
     sellerFeeBasisPoints: percentAmount(0),
-    isMutable: true,
+    isMutable: true, // kept true until verified; revoke update authority in script 03
   }).sendAndConfirm(umi);
 
   console.log("✓ Metadata tx:", Buffer.from(signature).toString("hex"));
