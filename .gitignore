@@ -1,0 +1,9 @@
+node_modules/
+.env
+keypairs/*.json
+!keypairs/.gitkeep
+*.json.bak
+dist/
+.next/
+frontend/node_modules/
+frontend/.next/

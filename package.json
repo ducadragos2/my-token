@@ -1,0 +1,39 @@
+{
+  "name": "my-token",
+  "version": "1.0.0",
+  "description": "Solana SPL token launch project",
+  "scripts": {
+    "create-token": "npx tsx scripts/01-create-token.ts",
+    "create-metadata": "npx tsx scripts/02-create-metadata.ts",
+    "revoke-authorities": "npx tsx scripts/03-revoke-authorities.ts",
+    "create-pool": "npx tsx scripts/04-create-raydium-pool.ts"
+  },
+  "dependencies": {
+    "@metaplex-foundation/mpl-token-metadata": "^3.3.0",
+    "@metaplex-foundation/umi": "^0.9.2",
+    "@metaplex-foundation/umi-bundle-defaults": "^0.9.2",
+    "@metaplex-foundation/umi-uploader-irys": "^0.9.2",
+    "@raydium-io/raydium-sdk-v2": "0.2.49-alpha",
+    "@solana/spl-token": "^0.4.9",
+    "@solana/web3.js": "^1.98.0",
+    "bn.js": "^5.2.1",
+    "bs58": "^5.0.0",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "bigint-buffer",
+      "bufferutil",
+      "esbuild",
+      "keccak",
+      "secp256k1",
+      "utf-8-validate"
+    ]
+  }
+}
